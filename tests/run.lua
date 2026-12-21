@@ -269,4 +269,41 @@ id = open()
 pending = preview(id)
 events.onResourceStop('jonathan_propmenu')
 check(closed() and pending.status == 'error', 'stop resolves pending callbacks and releases streaming')
+
+-- A reloaded web view has no session or key state, but the client may still own the camera.
+local beforeReady = messages
+check(call('ready').status == 'ok' and messages == beforeReady and not focus, 'idle ready cannot open a menu')
+id = open()
+displayed = nil
+tick(59000)
+call('ready')
+check(displayed.action == 'show' and displayed.session == id, 'restore an input missed during startup')
+tick(1000)
+check(closed(), 'restoring input does not extend its lifetime')
+
+id = open()
+loaded = false
+local loading = preview(id)
+tick(25)
+call('ready')
+check(loading.status == 'error' and requested == releases and displayed.propId == 'chair',
+    'release a load owned by the old document and prefill the retry')
+loaded = true
+local resumed = preview(id)
+tick(25)
+check(resumed.status == 'ok', 'retry after reload')
+keys({ 'd' })
+tick(6000)
+local still, liveObject = camera.pos, object
+call('ready')
+check(displayed.action == 'showPreviewPanel' and displayed.session == id and displayed.remainingMs == 9000
+    and displayed.durationMs == 15000, 'replay the original preview timeline')
+tick(50)
+check(camera.pos == still and object == liveObject and focus, 'clear lost key presses without recreating the scene')
+tick(8950)
+check(closed(), 'the original preview deadline still wins')
+start()
+now = now + Config.PreviewDurationMs
+call('ready')
+check(closed(), 'ready before the next watcher tick cannot restore an expired preview')
 print(('%d checks passed'):format(checks))

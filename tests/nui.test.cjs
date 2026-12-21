@@ -44,9 +44,9 @@ function fixture(reply = () => ({ status: 'ok' })) {
     });
     return {
         nodes, requests,
-        show: session => window.emit('message', { data: { action: 'show', session } }),
-        preview: session => window.emit('message', { data: {
-            action: 'showPreviewPanel', session, propId: 'lamp_1', durationMs: 15000
+        show: (session, propId) => window.emit('message', { data: { action: 'show', session, propId } }),
+        preview: (session, remainingMs) => window.emit('message', { data: {
+            action: 'showPreviewPanel', session, propId: 'lamp_1', durationMs: 15000, remainingMs
         }}),
         hide: session => window.emit('message', { data: { action: 'hidePreviewPanel', session } }),
         submit(value) { nodes.propId.value = value; nodes.form.emit('submit'); },
@@ -59,6 +59,31 @@ function fixture(reply = () => ({ status: 'ok' })) {
     };
 }
 
+test('a fresh document asks for its session and resumes the original countdown', async () => {
+    const ui = fixture();
+    assert.deepEqual(ui.calls('ready'), [{ session: null }]);
+    ui.show(7);
+    ui.preview(7, 6000);
+    assert.equal(ui.nodes.timer.textContent, '6 s');
+    assert.equal(ui.nodes.progress.style.width, '40%');
+    ui.advance(3000);
+    assert.equal(ui.nodes.timer.textContent, '3 s');
+    ui.key('keydown', 'Escape');
+    await settle();
+    assert.deepEqual(ui.calls('cancelPreview'), [{ session: 7 }]);
+});
+
+test('a restored model name is editable and duplicate startup messages keep the draft', () => {
+    const ui = fixture();
+    ui.show(10, 'chair');
+    assert.equal(ui.nodes.propId.value, 'chair');
+    ui.nodes.propId.value = 'table';
+    ui.show(10);
+    assert.equal(ui.nodes.propId.value, 'table');
+    ui.submit(ui.nodes.propId.value);
+    assert.deepEqual(ui.calls('previewProp'), [{ session: 10, propId: 'table' }]);
+});
+
 test('only valid model names are posted to the current resource', async () => {
     const ui = fixture(() => ({ status: 'error', message: 'Try another model' }));
     ui.show(1);
@@ -67,7 +92,7 @@ test('only valid model names are posted to the current resource', async () => {
         await settle();
         assert.ok(ui.nodes.error.textContent);
     }
-    assert.equal(ui.requests.length, 0);
+    assert.equal(ui.calls('previewProp').length, 0);
     const prefix = 'Lamp_1-test.';
     for (const valid of ['a', prefix.padEnd(100, 'x')]) {
         ui.submit(valid);

@@ -70,6 +70,8 @@ The [client settings](config.lua) use milliseconds.
 
 Only object models with a bounding-box diagonal up to 10 m are supported. Vehicles and character models are rejected. Moving more than 3 m from the starting point, changing characters or stopping the resource ends the session.
 
+If the interface reloads, an active preview resumes with the same camera and remaining time. Held movement keys are cleared. An interrupted model load returns to the form with the model name ready to retry.
+
 The [server](server.lua) checks the ESX group before opening the menu. The [client](client.lua) releases the model, object, camera and input focus on exit. The [interface](html/script.js) sends key changes while the game updates motion each frame.
 
 ## Verify
