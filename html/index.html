@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src https:">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+  <title>物件預覽</title>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="cube" viewBox="0 0 32 32">
+      <path d="M16 2 29 9v14l-13 7-13-7V9Z" fill="currentColor" fill-opacity=".09"/>
+      <path d="m3 9 13 7 13-7M16 16v14M9.5 5.5l13 7"/>
+    </symbol>
+  </svg>
+  <main id="menu" hidden aria-labelledby="title">
+    <header>
+      <svg class="cube" aria-hidden="true"><use href="#cube"/></svg>
+      <h1 id="title">物件預覽</h1>
+      <span class="stamp" lang="en">PROP MENU</span>
+    </header>
+    <form id="form" novalidate>
+      <label for="propId">模型名稱 <span lang="en">Prop ID</span></label>
+      <input id="propId" type="text" autocomplete="off" spellcheck="false" autocapitalize="none"
+             maxlength="100" placeholder="prop_chair_01a" aria-describedby="error" required>
+      <p id="error" role="alert" hidden></p>
+      <div class="buttons">
+        <button type="button" id="cancel">取消 <kbd>Esc</kbd></button>
+        <button type="submit" class="primary" id="submit">開始預覽</button>
+      </div>
+    </form>
+  </main>
+  <aside id="preview" hidden aria-label="預覽控制">
+    <header>
+      <svg class="cube" aria-hidden="true"><use href="#cube"/></svg>
+      <h2>預覽中</h2>
+      <span id="timer"></span>
+    </header>
+    <p id="model" dir="ltr"></p>
+    <div class="track" aria-hidden="true"><div id="progress"></div></div>
+    <dl>
+      <dt>拉近 / 拉遠</dt><dd><kbd>W</kbd><kbd>S</kbd></dd>
+      <dt>左右環繞</dt><dd><kbd>A</kbd><kbd>D</kbd></dd>
+      <dt>降低 / 升高</dt><dd><kbd>Q</kbd><kbd>E</kbd></dd>
+    </dl>
+    <p id="control-error" role="alert" hidden></p>
+    <div class="buttons">
+      <button type="button" id="close">結束 <kbd>Esc</kbd></button>
+      <button type="button" id="rotate" class="primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.2 7M3 5v6h6"/></svg>旋轉 180°
+      </button>
+    </div>
+  </aside>
+</body>
+</html>
