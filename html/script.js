@@ -43,9 +43,9 @@ function reset() {
   message();
 }
 
-function countdown(duration) {
+function countdown(duration, remaining = duration) {
   clearInterval(timer);
-  const until = Date.now() + duration;
+  const until = Date.now() + remaining;
   const tick = () => {
     const left = Math.max(0, until - Date.now());
     el("timer").textContent = Math.ceil(left / 1000) + " s";
@@ -60,9 +60,10 @@ function countdown(duration) {
 window.addEventListener("message", ({data}) => {
   if (!Number.isSafeInteger(data?.session)) return;
   if (data.action === "show") {
+    if (session === data.session) return;
     reset();
     session = data.session;
-    input.value = "";
+    input.value = data.propId || "";
     el("menu").hidden = false;
     input.focus();
   } else if (data.session === session) {
@@ -73,7 +74,7 @@ window.addEventListener("message", ({data}) => {
       el("menu").hidden = true;
       el("model").textContent = data.propId;
       el("preview").hidden = false;
-      countdown(data.durationMs > 0 ? data.durationMs : 15000);
+      countdown(data.durationMs > 0 ? data.durationMs : 15000, data.remainingMs);
     }
   }
 });
@@ -160,3 +161,6 @@ window.addEventListener("blur", () => {
     updateKeys();
   }
 });
+
+// Request the active scene only after all listeners can receive its state.
+if (typeof GetParentResourceName === "function") send("ready").catch(() => {});

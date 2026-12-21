@@ -111,6 +111,13 @@ local function buildScene(s)
     s.rendering = true
 end
 
+local function showPanel(s, remaining)
+    SendNUIMessage({
+        action = 'showPreviewPanel', session = s.id, propId = s.name,
+        durationMs = Config.PreviewDurationMs, remainingMs = remaining
+    })
+end
+
 local function loadPreview(s)
     local errorMessage
     if elapsed(s.started) >= Config.LoadTimeoutMs then
@@ -136,10 +143,7 @@ local function loadPreview(s)
     else
         releaseModel(s)
         s.phase, s.keys = 'preview', {}
-        SendNUIMessage({
-            action = 'showPreviewPanel', session = s.id, propId = s.name,
-            durationMs = Config.PreviewDurationMs
-        })
+        showPanel(s, Config.PreviewDurationMs)
     end
     reply(cb, errorMessage)
 end
@@ -148,6 +152,35 @@ local function actorReady(s)
     return PlayerPedId() == s.actor and DoesEntityExist(s.actor) and not IsEntityDead(s.actor)
         and #(GetEntityCoords(s.actor) - s.origin) <= 3.0
 end
+
+local function previewReady(s)
+    return elapsed(s.started) < Config.PreviewDurationMs and ownsProp(s)
+        and DoesCamExist(s.cam) and GetRenderingCam() == s.cam
+end
+
+-- A new document has no session ID yet. Only replay an existing, live session.
+RegisterNUICallback('ready', function(_, cb)
+    local s = active
+    if not s then return reply(cb) end
+    if not actorReady(s) or (s.phase == 'input' and elapsed(s.started) >= Config.MenuTimeoutMs)
+        or (s.phase == 'preview' and not previewReady(s)) then
+        close(s)
+        return reply(cb)
+    end
+    if s.phase == 'loading' then
+        -- The old form owned the pending callback. Return its model name for retry.
+        local pending = s.pending
+        releaseModel(s)
+        s.pending, s.phase, s.started = nil, 'input', GetGameTimer()
+        reply(pending, '介面已重新載入，請再次預覽。')
+    end
+    SendNUIMessage({ action = 'show', session = s.id, propId = s.name })
+    if s.phase == 'preview' then
+        s.keys = {}
+        showPanel(s, Config.PreviewDurationMs - elapsed(s.started))
+    end
+    reply(cb)
+end)
 
 -- There is no background worker when the menu is closed. A superseded
 -- session cannot wake up and close a newer preview.
@@ -159,10 +192,7 @@ local function watch(s)
         elseif s.phase == 'loading' then
             loadPreview(s)
         else
-            if elapsed(s.started) >= Config.PreviewDurationMs or not ownsProp(s)
-                or not DoesCamExist(s.cam) or GetRenderingCam() ~= s.cam then
-                return close(s)
-            end
+            if not previewReady(s) then return close(s) end
             moveCamera(s)
         end
         Wait(s.phase == 'input' and 100 or s.phase == 'loading' and 25 or 0)
