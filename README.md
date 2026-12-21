@@ -84,3 +84,8 @@ node --test tests/nui.test.cjs
 ```
 
 These tests simulate the game and UI callbacks. On a development server, check a missing model, a cancelled load, a timed preview and a resource restart. Verify that the regular camera and input return each time.
+
+<p align="center">
+  <a href="https://github.com/jonathan0626#fivem-scripts"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/all-mobile.svg"><img width="100%" src="./docs/images/j-tech/all.svg" alt="J-Tech Scripts — All 12 FiveM scripts"></picture></a><br>
+  <a href="https://github.com/jonathan0626/jonathan_object"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/object-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/object.svg" alt="World Objects — Props and prompts"></picture></a><a href="https://github.com/jonathan0626/jonathan_npc"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/npc-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/npc.svg" alt="Custom NPCs — Animations &amp; labels"></picture></a><a href="https://github.com/jonathan0626/jonathan_storage"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/storage-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/storage.svg" alt="Linked Storage — One safe, many sites"></picture></a>
+</p>

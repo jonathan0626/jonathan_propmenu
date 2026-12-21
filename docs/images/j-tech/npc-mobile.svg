@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="402" height="348" viewBox="0 0 134 116">
+<title>Custom NPCs — Animations &amp; labels</title>
+<defs>
+<linearGradient id="ink" x2=".96" y2="1">
+<stop stop-color="#172d49"/><stop offset="1" stop-color="#0b1629"/>
+</linearGradient>
+<linearGradient id="line" x2=".8" y2="1">
+<stop stop-color="#88BBFF" stop-opacity=".6"/><stop offset=".57" stop-color="#436387" stop-opacity=".83"/><stop offset="1" stop-color="#2a4466"/>
+</linearGradient>
+<linearGradient id="glass" x1=".18" x2=".8" y2="1">
+<stop stop-color="#88BBFF" stop-opacity=".88"/><stop offset=".6" stop-color="#88BBFF" stop-opacity=".4"/><stop offset="1" stop-color="#88BBFF" stop-opacity=".08"/>
+</linearGradient>
+<linearGradient id="edge" x2=".75" y2=".9">
+<stop stop-color="#fff"/><stop offset=".85" stop-color="#88BBFF"/>
+</linearGradient>
+<radialGradient id="halo">
+<stop stop-color="#88BBFF" stop-opacity=".21"/><stop offset="1" stop-color="#88BBFF" stop-opacity="0"/>
+</radialGradient>
+</defs><rect x="4.8" y="4.8" width="124.4" height="106.4" rx="15" fill="url(#ink)" stroke="url(#line)" stroke-width="1.35"/><ellipse cx="67.0" cy="47" rx="44" ry="39" fill="url(#halo)"/><g transform="translate(41.72 18.72) scale(0.79)" color="#88BBFF" stroke-linecap="round" stroke-linejoin="round"><path d="M9 55 10 48Q10 42 17 39L25 36H39L47 39Q54 42 54 48L55 55Q32 61 9 55Z" fill="url(#glass)" stroke="currentColor" stroke-width="2.5"/><path d="M21 19Q21 6 32 6T43 19Q43 31 32 31T21 19Z" fill="url(#glass)" stroke="currentColor" stroke-width="2.5"/><path d="M24 16Q26 8 34 9 M14 49Q14 43 21 41 M28 37 32 43 36 37" fill="none" stroke="#effaff" stroke-width="1.8"/></g><path transform="translate(105 17) scale(0.78125)" d="M2 14 14 2M3 2H14V13" fill="none" stroke="#88BBFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/><path fill="#f5f9ff" transform="translate(40.750 94) scale(0.0200000 -0.0200000)" d="M77 0V710H237L532 196V710H672V0H509L217 498V0ZM799 0V710H1078Q1205 710 1276 649Q1347 588 1347 481Q1347 410 1315 358Q1283 306 1222 279Q1162 251 1078 251H939V0ZM939 371H1071Q1134 371 1169 399Q1203 427 1203 481Q1203 535 1169 563Q1135 590 1071 590H939ZM1736 -16Q1639 -16 1565 28Q1490 73 1448 155Q1406 238 1406 354Q1406 468 1447 551Q1488 635 1562 680Q1637 726 1738 726Q1876 726 1952 658Q2028 590 2050 466L1905 460Q1892 529 1850 567Q1809 606 1738 606Q1680 606 1637 575Q1595 544 1573 487Q1550 431 1550 354Q1550 276 1573 220Q1596 164 1638 134Q1681 104 1737 104Q1813 104 1855 146Q1897 188 1908 262L2054 256Q2040 171 1999 110Q1959 49 1893 17Q1827 -16 1736 -16ZM2355 -12Q2271 -12 2216 11Q2162 34 2134 75Q2106 116 2102 168L2243 174Q2250 134 2275 112Q2301 90 2355 90Q2398 90 2420 104Q2443 118 2443 147Q2443 164 2435 176Q2427 188 2403 196Q2379 205 2333 213Q2250 228 2204 248Q2157 269 2138 300Q2119 331 2119 377Q2119 453 2178 500Q2236 547 2351 547Q2430 547 2480 523Q2531 498 2557 457Q2583 416 2587 365L2448 359Q2447 384 2436 404Q2425 423 2404 434Q2383 445 2349 445Q2306 445 2284 428Q2262 411 2262 382Q2262 361 2271 348Q2280 335 2302 327Q2324 318 2362 312Q2446 300 2495 279Q2544 258 2565 226Q2586 194 2586 149Q2586 71 2523 30Q2461 -12 2355 -12Z"/></svg>
