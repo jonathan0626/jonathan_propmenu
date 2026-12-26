@@ -45,8 +45,8 @@ function fixture(reply = () => ({ status: 'ok' })) {
     return {
         nodes, requests,
         show: (session, propId) => window.emit('message', { data: { action: 'show', session, propId } }),
-        preview: (session, remainingMs) => window.emit('message', { data: {
-            action: 'showPreviewPanel', session, propId: 'lamp_1', durationMs: 15000, remainingMs
+        preview: (session, remainingMs, cameraEpoch = 1) => window.emit('message', { data: {
+            action: 'showPreviewPanel', session, cameraEpoch, propId: 'lamp_1', durationMs: 15000, remainingMs
         }}),
         hide: session => window.emit('message', { data: { action: 'hidePreviewPanel', session } }),
         submit(value) { nodes.propId.value = value; nodes.form.emit('submit'); },
@@ -209,5 +209,21 @@ test('camera keys are scoped to preview and released on keyup or focus loss', as
     ui.blur();
     await settle();
     const states = ['w', 'wa', 'a', '', 's', 'sd', 'sdq', 'sdqe', ''];
-    assert.deepEqual(ui.calls('cameraKeys'), states.map(keys => ({ session: 5, keys: [...keys] })));
+    assert.deepEqual(ui.calls('cameraKeys'), states.map((keys, i) => ({
+        session: 5, cameraEpoch: 1, sequence: i + 1, keys: [...keys]
+    })));
+});
+
+test('a restored camera starts a new key stream and ignores delayed panels', () => {
+    const ui = fixture();
+    ui.show(8);
+    ui.preview(8);
+    ui.key('keydown', 'a');
+    ui.preview(8, 4000, 2);
+    ui.preview(8, 10000, 1);
+    ui.key('keydown', 'w');
+    assert.equal(ui.nodes.timer.textContent, '4 s');
+    assert.deepEqual(ui.calls('cameraKeys').at(-1), {
+        session: 8, cameraEpoch: 2, sequence: 1, keys: ['w']
+    });
 });
