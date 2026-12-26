@@ -8,6 +8,8 @@ let session = null;
 let loading = false;
 let closing = false;
 let timer;
+let cameraEpoch;
+let sequence = 0;
 
 async function send(name, fields = {}) {
   const response = await fetch(`https://${GetParentResourceName()}/${name}`, {
@@ -34,6 +36,8 @@ function pending(value) {
 function reset() {
   clearInterval(timer);
   keys.clear();
+  cameraEpoch = undefined;
+  sequence = 0;
   session = null;
   closing = false;
   pending(false);
@@ -69,6 +73,10 @@ window.addEventListener("message", ({data}) => {
   } else if (data.session === session) {
     if (data.action === "hidePreviewPanel") reset();
     if (data.action === "showPreviewPanel" && !closing) {
+      if (cameraEpoch != null && data.cameraEpoch <= cameraEpoch) return;
+      cameraEpoch = data.cameraEpoch;
+      sequence = 0;
+      keys.clear();
       pending(false);
       input.blur();
       el("menu").hidden = true;
@@ -131,7 +139,7 @@ el("rotate").addEventListener("click", async () => {
 
 // Forward only state changes. Movement uses the game frame clock.
 function updateKeys() {
-  send("cameraKeys", {keys: [...keys]}).catch(() => {});
+  send("cameraKeys", {cameraEpoch, sequence: ++sequence, keys: [...keys]}).catch(() => {});
 }
 
 window.addEventListener("keydown", event => {

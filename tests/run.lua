@@ -207,13 +207,19 @@ check(near(object.pos.x - 1, target.x) and near(object.pos.y - 0.5, target.y), '
 check(call('rotateProp', id).status == 'ok' and object.heading == 0, 'rotate by 180 degrees')
 check(near(object.pos.x + 1, target.x) and near(object.pos.y + 0.5, target.y), 'rotation preserves center')
 check(preview(id).status == 'error', 'duplicate preview rejected')
-local function keys(list) return call('cameraKeys', id, { keys = list }).status end
+local sequence = 0
+local function keys(list)
+    sequence = sequence + 1
+    return call('cameraKeys', id, { keys = list, cameraEpoch = displayed.cameraEpoch, sequence = sequence }).status
+end
 check(keys({ 'w', 'e', 'd' }) == 'ok', 'accept held camera keys')
 for _ = 1, 30 do tick(50) end
 check(near(#(camera.pos - target), 1.8) and camera.pos.z > original.z, 'zoom and elevation bounded')
 check(camera.pos.x > original.x and #(camera.target - target) == 0, 'orbit stays on target')
 check(keys({}) == 'ok', 'release keys')
 local back = camera.pos
+local staleKeys = call('cameraKeys', id, { keys = {'d'}, cameraEpoch = displayed.cameraEpoch, sequence = sequence - 1 })
+check(staleKeys.status == 'error', 'late keydown cannot supersede a release')
 tick(50)
 check(back == camera.pos, 'idle camera stays still')
 check(keys({ 'q', 's', 'a' }) == 'ok', 'opposite directions')
@@ -294,10 +300,14 @@ tick(25)
 check(resumed.status == 'ok', 'retry after reload')
 keys({ 'd' })
 tick(6000)
-local still, liveObject = camera.pos, object
+local still, liveObject, oldEpoch = camera.pos, object, displayed.cameraEpoch
 call('ready')
 check(displayed.action == 'showPreviewPanel' and displayed.session == id and displayed.remainingMs == 9000
     and displayed.durationMs == 15000, 'replay the original preview timeline')
+check(call('cameraKeys', id, { keys = {'d'}, cameraEpoch = oldEpoch, sequence = 1000 }).status == 'error',
+    'ignore queued movement from a previous document')
+check(call('cameraKeys', id, { keys = {}, cameraEpoch = displayed.cameraEpoch, sequence = 1 }).status == 'ok',
+    'reloaded controls can restart sequencing while the original prop is active')
 tick(50)
 check(camera.pos == still and object == liveObject and focus, 'clear lost key presses without recreating the scene')
 tick(8950)

@@ -112,8 +112,11 @@ local function buildScene(s)
 end
 
 local function showPanel(s, remaining)
+    -- A reloaded document owns a new input stream even though the prop survives.
+    s.cameraEpoch, s.cameraSeq = (s.cameraEpoch or 0) + 1, 0
     SendNUIMessage({
         action = 'showPreviewPanel', session = s.id, propId = s.name,
+        cameraEpoch = s.cameraEpoch,
         durationMs = Config.PreviewDurationMs, remainingMs = remaining
     })
 end
@@ -249,6 +252,13 @@ on('rotateProp', 'preview', function(s, _, cb)
 end)
 
 on('cameraKeys', 'preview', function(s, data, cb)
+    -- POST callbacks may be delivered out of order. A late keydown must never
+    -- reverse a newer keyup or blur, including after a document reload.
+    if data.cameraEpoch ~= s.cameraEpoch or type(data.sequence) ~= 'number'
+        or not math.tointeger(data.sequence) or data.sequence <= s.cameraSeq then
+        return reply(cb, '鏡頭操作已過期。')
+    end
+    s.cameraSeq = data.sequence
     local held = {}
     s.keys = held
     if type(data.keys) ~= 'table' then return reply(cb, '無效的鏡頭按鍵。') end
